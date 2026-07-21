@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AutomotoresDelSur")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0cf9b8feba233a356b015901f765b1fb39762f3d")]
 [assembly: System.Reflection.AssemblyProductAttribute("AutomotoresDelSur")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AutomotoresDelSur")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

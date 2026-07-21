@@ -23,11 +23,12 @@ namespace AutomotoresDelSur.Data
         {
             base.OnModelCreating(modelBuilder);
 
-
+            // Índice único para la placa del vehículo
             modelBuilder.Entity<Vehiculo>()
                 .HasIndex(v => v.Placa)
                 .IsUnique();
 
+            // Configuración de precisión para decimales (Cumplimiento ODS 8)
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
                 var properties = entityType.GetProperties()

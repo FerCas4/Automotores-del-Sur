@@ -186,3 +186,4 @@
 /Users/fernandocastillo/AutomotoresDelSur/obj/Debug/net10.0/AutomotoresDelSur.pdb
 /Users/fernandocastillo/AutomotoresDelSur/obj/Debug/net10.0/AutomotoresDelSur.genruntimeconfig.cache
 /Users/fernandocastillo/AutomotoresDelSur/obj/Debug/net10.0/ref/AutomotoresDelSur.dll
+/Users/fernandocastillo/AutomotoresDelSur/obj/Debug/net10.0/AutomotoresDelSur.sourcelink.json
