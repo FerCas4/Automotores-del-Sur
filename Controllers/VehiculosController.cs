@@ -1,6 +1,8 @@
+using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using AutomotoresDelSur.Models;
+using AutomotoresDelSur.ViewModels;
 using AutomotoresDelSur.Interfaces;
 
 namespace AutomotoresDelSur.Controllers;
@@ -29,35 +31,32 @@ public class VehiculosController : Controller
         return View();
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(VehiculoCreateViewModel vm)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(vm); 
+        }
 
-   [HttpPost]
-[ValidateAntiForgeryToken]
-public async Task<IActionResult> Create(Vehiculo vehiculo)
-{
-    if (vehiculo.FechaRegistro == default)
-    {
-        vehiculo.FechaRegistro = DateTime.UtcNow;
-    }
-    else
-    {
-        vehiculo.FechaRegistro = DateTime.SpecifyKind(vehiculo.FechaRegistro, DateTimeKind.Utc);
-    }
 
-    if (ModelState.IsValid)
-    {
-        await _vehiculoRepository.AddAsync(vehiculo);
+        var nuevoVehiculo = new Vehiculo
+        {
+            Placa = vm.Placa,
+            Marca = vm.Marca,
+            Modelo = vm.Modelo,
+            Ano = vm.Anio,
+            Color = vm.Color,
+            PrecioCompra = vm.PrecioCompra,
+            Precio = vm.Precio,
+            Estado = vm.Estado,
+            FechaRegistro = DateTime.UtcNow 
+        };
+
+        await _vehiculoRepository.AddAsync(nuevoVehiculo);
         await _vehiculoRepository.SaveChangesAsync();
+
         return RedirectToAction(nameof(Index));
     }
-
-    foreach (var state in ModelState)
-    {
-        foreach (var error in state.Value.Errors)
-        {
-            System.Console.WriteLine($"Error en {state.Key}: {error.ErrorMessage}");
-        }
-    }
-
-    return View(vehiculo);
-}
 }
