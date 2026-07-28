@@ -5,60 +5,61 @@
 }
 
 <div class="container mt-4">
-    <partial name="_ResumenBox" model="Model.Count()" />
-
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="text-primary">Inventario de Vehículos</h2>
-
-
-        @if (User.IsInRole("Admin"))
-        {
-            <a asp-action="Create" class="btn btn-success">
-                <i class="bi bi-plus-circle"></i> Nuevo Vehículo
-            </a>
-        }
+        <button id="btnCargar" class="btn btn-info text-white">
+            <i class="bi bi-arrow-repeat"></i> Cargar Inventario vía AJAX
+        </button>
     </div>
 
-    <div class="table-responsive card p-3 shadow-sm">
-        <table class="table table-hover align-middle">
-            <thead class="table-dark">
-                <tr>
-                    <th>Placa</th>
-                    <th>Marca</th>
-                    <th>Modelo</th>
-                    <th>Año</th>
-                    <th>Color</th>
-                    <th>Precio Venta</th>
-                    <th>Estado</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model != null && Model.Any())
-                {
-                    @foreach (var item in Model)
-                    {
-                        <tr>
-                            <td><strong>@item.Placa</strong></td>
-                            <td>@item.Marca</td>
-                            <td>@item.Modelo</td>
-                            <td>@item.Ano</td>
-                            <td>@item.Color</td>
-                            <td>$@item.Precio.ToString("N2")</td>
-                            <td>
-                                <span class="badge @(item.Estado == "Disponible" ? "bg-success" : "bg-warning text-dark")">
-                                    @item.Estado
-                                </span>
-                            </td>
-                        </tr>
-                    }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="7" class="text-center text-muted">No hay vehículos registrados en el inventario.</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+
+    <div id="listaProductos" class="mt-3"></div>
 </div>
+
+@section Scripts {
+    <script>
+        document.getElementById("btnCargar").addEventListener("click", async () => {
+            const contenedor = document.getElementById("listaProductos");
+            
+
+            contenedor.innerHTML = '<div class="d-flex justify-content-center my-3"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div></div>';
+
+            try {
+                const respuesta = await fetch("/api/VehiculosApi");
+                if (!respuesta.ok) throw new Error("Error en la respuesta del servidor");
+
+                const datos = await respuesta.json();
+                contenedor.innerHTML = ""; 
+
+                if (datos.length === 0) {
+                    contenedor.innerHTML = '<p class="text-muted">No se encontraron vehículos.</p>';
+                    return;
+                }
+
+
+                let HTML = '<div class="row g-3">';
+                datos.forEach(v => {
+                    HTML += `
+                        <div class="col-md-4">
+                            <div class="card shadow-sm border-0">
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary">${v.marca} ${v.modelo}</h5>
+                                    <h6 class="card-subtitle mb-2 text-muted">Placa: ${v.placa} | Año: ${v.ano}</h6>
+                                    <p class="card-text mb-1"><strong>Color:</strong> ${v.color}</p>
+                                    <p class="card-text mb-1"><strong>Precio:</strong> $${v.precio.toLocaleString()}</p>
+                                    <span class="badge ${v.estado === 'Disponible' ? 'bg-success' : 'bg-warning text-dark'}">${v.estado}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                HTML += '</div>';
+
+                contenedor.innerHTML = HTML;
+
+            } catch (error) {
+                contenedor.innerHTML = `<p class="text-danger">Error al cargar datos: ${error.message}</p>`;
+            }
+        });
+    </script>
+}
