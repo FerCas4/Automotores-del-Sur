@@ -1,16 +1,18 @@
+using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using AutomotoresDelSur.Models;
 
 namespace AutomotoresDelSur.Data
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext : IdentityDbContext<IdentityUser>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
         }
 
-        public DbSet<Rol> Roles { get; set; }
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<Cliente> Clientes { get; set; }
         public DbSet<Vehiculo> Vehiculos { get; set; }
@@ -23,12 +25,10 @@ namespace AutomotoresDelSur.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Índice único para la placa del vehículo
             modelBuilder.Entity<Vehiculo>()
                 .HasIndex(v => v.Placa)
                 .IsUnique();
 
-            // Configuración de precisión para decimales (Cumplimiento ODS 8)
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
                 var properties = entityType.GetProperties()

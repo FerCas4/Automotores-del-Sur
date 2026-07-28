@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.AspNetCore.Identity.UI.UIFrameworkAttribute("Bootstrap5")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("AutomotoresDelSur")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2231c0fbd6c01d7e43cc565cfb64c7b05c3bbb77")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+702a011d0c4314cd25220577f739b70a254ec421")]
 [assembly: System.Reflection.AssemblyProductAttribute("AutomotoresDelSur")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AutomotoresDelSur")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

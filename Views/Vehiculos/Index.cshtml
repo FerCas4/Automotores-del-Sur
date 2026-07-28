@@ -6,11 +6,17 @@
 
 <div class="container mt-4">
     <partial name="_ResumenBox" model="Model.Count()" />
+
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="text-primary">Inventario de Vehículos</h2>
-        <a asp-action="Create" class="btn btn-success">
-            <i class="bi bi-plus-circle"></i> Nuevo Vehículo
-        </a>
+
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Nuevo Vehículo
+            </a>
+        }
     </div>
 
     <div class="table-responsive card p-3 shadow-sm">

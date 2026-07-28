@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using AutomotoresDelSur.Models;
 using AutomotoresDelSur.ViewModels;
@@ -7,6 +8,7 @@ using AutomotoresDelSur.Interfaces;
 
 namespace AutomotoresDelSur.Controllers;
 
+[Authorize] 
 public class VehiculosController : Controller
 {
     private readonly IRepository<Vehiculo> _vehiculoRepository;
@@ -16,7 +18,6 @@ public class VehiculosController : Controller
         _vehiculoRepository = vehiculoRepository;
     }
 
-
     [HttpGet]
     public async Task<IActionResult> Index()
     {
@@ -25,21 +26,22 @@ public class VehiculosController : Controller
     }
 
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public IActionResult Create()
     {
         return View();
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(VehiculoCreateViewModel vm)
     {
         if (!ModelState.IsValid)
         {
-            return View(vm); 
+            return View(vm);
         }
-
 
         var nuevoVehiculo = new Vehiculo
         {
@@ -51,7 +53,7 @@ public class VehiculosController : Controller
             PrecioCompra = vm.PrecioCompra,
             Precio = vm.Precio,
             Estado = vm.Estado,
-            FechaRegistro = DateTime.UtcNow 
+            FechaRegistro = DateTime.UtcNow
         };
 
         await _vehiculoRepository.AddAsync(nuevoVehiculo);
