@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using AutomotoresDelSur.Data;
 using AutomotoresDelSur.Interfaces;
 using AutomotoresDelSur.Repositories;
+using QuestPDF.Infrastructure;
+using AutomotoresDelSur.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,8 +26,12 @@ builder.Services.AddRazorPages();
 builder.Services.AddControllersWithViews();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddScoped<ReportService>();
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+
+
+QuestPDF.Settings.License = LicenseType.Community;
 
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
@@ -64,6 +70,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+
 
 
 app.UseAuthentication(); 

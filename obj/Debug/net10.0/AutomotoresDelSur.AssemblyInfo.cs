@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AutomotoresDelSur")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+66da702bc31ede89a59436ce726bc12305b0df32")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5a71399d3c5211180f9060316acd687e0a0539f4")]
 [assembly: System.Reflection.AssemblyProductAttribute("AutomotoresDelSur")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AutomotoresDelSur")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
