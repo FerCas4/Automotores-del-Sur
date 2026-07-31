@@ -32,6 +32,16 @@ namespace AutomotoresDelSur.Repositories
         public void Remove(T entity) =>
             _dbSet.Remove(entity);
 
+        public async Task DeleteAsync(int id)
+{
+    var entity = await GetByIdAsync(id);
+    if (entity != null)
+    {
+        _dbSet.Remove(entity);
+        await _context.SaveChangesAsync();
+    }
+}
+
         public async Task<bool> SaveChangesAsync() =>
             await _context.SaveChangesAsync() > 0;
     }

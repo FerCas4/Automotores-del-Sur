@@ -1,76 +1,194 @@
 ﻿@{
-    ViewData["Title"] = "Dashboard de Gestión";
+    ViewData["Title"] = "Automotores del Sur - Concesionaria Oficial";
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="text-primary">Dashboard de Gestión - Automotores Del Sur</h2>
-        <div>
-            <a href="/api/Reportes/descargar-excel" class="btn btn-success me-2">
-                <i class="bi bi-file-earmark-excel"></i> Exportar a Excel
-            </a>
-            <a href="/api/Reportes/descargar-pdf" class="btn btn-danger">
-                <i class="bi bi-file-earmark-pdf"></i> Exportar a PDF
-            </a>
+<div class="p-5 mb-4 bg-dark text-white rounded-3 shadow-lg position-relative overflow-hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-bottom: 4px solid #dc3545;">
+    <div class="row align-items-center">
+        <div class="col-md-8 z-1">
+            <span class="badge bg-danger mb-2 px-3 py-2 text-uppercase">Concesionaria Oficial</span>
+            <h1 class="display-4 fw-bold text-white">Encuentra tu próximo vehículo 0km o Usado Certificado</h1>
+            <p class="fs-5 text-light opacity-75">Garantía corporativa, inspección mecánica de 100 puntos y financiamiento directo.</p>
+            
+            <div class="input-group my-4 shadow-sm" style="max-width: 600px;">
+                <input type="text" id="inputBuscar" class="form-control form-control-lg border-0" placeholder="Buscar por marca, modelo o versión...">
+                <button class="btn btn-danger btn-lg px-4" type="button" id="btnBuscar">
+                    <i class="bi bi-search me-1"></i> Buscar
+                </button>
+            </div>
+            
+            <a href="#catalogo" class="btn btn-danger btn-lg me-2">Ver Catálogo</a>
+            <a href="#beneficios" class="btn btn-outline-light btn-lg">Nuestros Servicios</a>
+        </div>
+        <div class="col-md-4 text-center d-none d-md-block">
+            <i class="bi bi-car-front display-1 text-danger opacity-75"></i>
         </div>
     </div>
+</div>
 
-    <!-- Canvas para Chart.js -->
-    <div class="card shadow-sm p-4">
-        <h4 class="card-title mb-3">Distribución de Vehículos por Estado</h4>
-        <div style="max-width: 600px; margin: 0 auto;">
-            <canvas id="miGrafico" width="400" height="250"></canvas>
+<div class="container my-5" id="catalogo">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark border-start border-4 border-danger ps-3 mb-0">Vehículos en Exposición</h3>
+            <small class="text-muted">Unidades disponibles para entrega inmediata</small>
+        </div>
+        <button id="btnCargarFetch" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-repeat me-1"></i> Actualizar Inventario
+        </button>
+    </div>
+
+    <div id="contenedorVehiculos" class="row g-4">
+
+    </div>
+</div>
+
+<div class="modal fade" id="modalPago" tabindex="-1" aria-labelledby="modalPagoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold" id="modalPagoLabel">Reservar Vehículo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="formPago">
+                    <input type="hidden" id="pagoVehiculoId" />
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted small text-uppercase fw-bold mb-0">Unidad Seleccionada</label>
+                        <input type="text" id="pagoVehiculoNombre" class="form-control-plaintext fw-bold fs-5 text-danger pt-0" readonly />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Monto de Reserva</label>
+                            <input type="text" id="pagoMonto" class="form-control bg-light fw-bold text-success" value="$ 500.00" readonly />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Método de Pago</label>
+                            <select id="metodoPago" class="form-select" required>
+                                <option value="QR">Pago por QR</option>
+                                <option value="Transferencia">Transferencia Bancaria</option>
+                                <option value="Tarjeta">Tarjeta de Crédito / Débito</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Documento de Identidad / C.I.</label>
+                        <input type="text" id="documentoCliente" class="form-control" placeholder="Ingrese su C.I. o NIT" required />
+                    </div>
+
+                    <div class="alert alert-info small border-0 mb-3">
+                        <i class="bi bi-info-circle me-1"></i> La reserva garantiza el bloqueo de la unidad por 48 horas hábiles mientras un asesor comercial se pone en contacto.
+                    </div>
+
+                    <button type="submit" class="btn btn-danger w-100 py-2 fw-bold">Confirmar Reserva</button>
+                </form>
+            </div>
         </div>
     </div>
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        async function cargarGrafico() {
-            try {
-                const res = await fetch("/api/Reportes/datos-grafico");
-                if (!res.ok) throw new Error("Error al consultar datos");
-                
-                const datos = await res.json();
+        async function cargarCatalogo() {
+            const contenedor = document.getElementById("contenedorVehiculos");
+            contenedor.innerHTML = '<div class="text-center my-5 w-100"><div class="spinner-border text-danger"></div><p class="mt-2 text-muted">Cargando inventario oficial...</p></div>';
 
-                new Chart(document.getElementById('miGrafico'), {
-                    type: 'bar',
-                    data: {
-                        labels: datos.map(d => d.etiqueta),
-                        datasets: [{
-                            label: 'Cantidad de Vehículos',
-                            data: datos.map(d => d.valor),
-                            backgroundColor: [
-                                'rgba(40, 167, 69, 0.6)',
-                                'rgba(255, 193, 7, 0.6)',
-                                'rgba(220, 53, 69, 0.6)',
-                                'rgba(23, 162, 184, 0.6)'
-                            ],
-                            borderColor: [
-                                'rgba(40, 167, 69, 1)',
-                                'rgba(255, 193, 7, 1)',
-                                'rgba(220, 53, 69, 1)',
-                                'rgba(23, 162, 184, 1)'
-                            ],
-                            borderWidth: 1
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                ticks: { stepSize: 1 }
-                            }
-                        }
-                    }
+            try {
+                const res = await fetch("/api/VehiculosApi");
+                if (!res.ok) throw new Error("Error al obtener los vehículos");
+                const datos = await res.json();
+                contenedor.innerHTML = "";
+
+                if (datos.length === 0) {
+                    contenedor.innerHTML = '<div class="col-12 text-center text-muted py-5"><i class="bi bi-car-front display-1"></i><p class="mt-2">No hay vehículos disponibles en exhibición por el momento.</p></div>';
+                    return;
+                }
+
+                datos.forEach(v => {
+                    const estaDisponible = v.estado.toLowerCase() === 'disponible';
+                    contenedor.innerHTML += `
+                        <div class="col-md-4 col-lg-3">
+                            <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden position-relative">
+                                <span class="position-absolute top-0 start-0 ${estaDisponible ? 'bg-success' : 'bg-warning text-dark'} text-white px-3 py-1 fs-7 fw-bold rounded-end mt-2 shadow-sm">
+                                    ${v.estado.toUpperCase()}
+                                </span>
+                                <div class="bg-light text-center py-4 border-bottom">
+                                    <i class="bi bi-car-front display-3 text-secondary"></i>
+                                </div>
+                                <div class="card-body d-flex flex-column p-3">
+                                    <small class="text-muted text-uppercase fw-semibold">${v.color} | Año ${v.anio}</small>
+                                    <h5 class="card-title fw-bold text-dark mb-1">${v.marca} ${v.modelo}</h5>
+                                    <p class="text-muted small mb-3">Placa: ${v.placa}</p>
+                                    
+                                    <div class="mt-auto">
+                                        <h4 class="text-danger fw-bold mb-2">$${v.precio.toLocaleString()}</h4>
+                                        ${estaDisponible ? 
+                                            `<button onclick="abrirModalPago(${v.idVehiculo}, '${v.marca} ${v.modelo}', ${v.precio})" class="btn btn-outline-danger w-100 fw-semibold">
+                                                <i class="bi bi-bookmark-check me-1"></i> Reservar Unidad
+                                            </button>` :
+                                            `<button class="btn btn-secondary w-100 disabled">No Disponible</button>`
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
                 });
             } catch (err) {
-                console.error("Error al renderizar el gráfico:", err);
+                contenedor.innerHTML = `<div class="col-12"><div class="alert alert-danger">Error al cargar datos: ${err.message}</div></div>`;
             }
         }
 
-        cargarGrafico();
+        function abrirModalPago(id, nombre, precio) {
+            document.getElementById("pagoVehiculoId").value = parseInt(id) || 0;
+            document.getElementById("pagoVehiculoNombre").value = nombre;
+            const modal = new bootstrap.Modal(document.getElementById('modalPago'));
+            modal.show();
+        }
+
+        document.getElementById("formPago").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            
+            const idVehiculo = parseInt(document.getElementById("pagoVehiculoId").value, 10);
+            if (!idVehiculo || idVehiculo <= 0) {
+                alert("Identificador de vehículo no válido.");
+                return;
+            }
+
+            const payload = {
+                vehiculoId: idVehiculo,
+                monto: 500.00,
+                metodoPago: document.getElementById("metodoPago").value,
+                documentoCliente: document.getElementById("documentoCliente").value
+            };
+
+            try {
+                const response = await fetch("/api/VentasApi/procesar-reserva", {
+                    method: "POST",
+                    headers: { 
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    alert("¡Reserva completada con éxito! Su comprobante ha sido registrado.");
+                    const modalEl = document.getElementById('modalPago');
+                    const modalInstance = bootstrap.Modal.getInstance(modalEl);
+                    if (modalInstance) modalInstance.hide();
+                    cargarCatalogo();
+                } else {
+                    const err = await response.text();
+                    alert("No se pudo procesar la reserva: " + err);
+                }
+            } catch (err) {
+                alert("Error de conexión al procesar la reserva.");
+            }
+        });
+
+        document.getElementById("btnCargarFetch").addEventListener("click", cargarCatalogo);
+        cargarCatalogo();
     </script>
 }

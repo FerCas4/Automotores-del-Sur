@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using AutomotoresDelSur.Interfaces;
 using AutomotoresDelSur.Models;
@@ -36,5 +37,21 @@ public class VehiculosApiController : ControllerBase
         ));
 
         return Ok(dtos);
+    }
+
+
+    [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")] 
+    public async Task<IActionResult> DeleteVehiculo(int id)
+    {
+        var vehiculo = await _repository.GetByIdAsync(id);
+        if (vehiculo == null)
+        {
+            return NotFound("El vehículo no existe.");
+        }
+
+        await _repository.DeleteAsync(id);
+
+        return Ok(new { mensaje = "Vehículo eliminado con éxito" });
     }
 }
